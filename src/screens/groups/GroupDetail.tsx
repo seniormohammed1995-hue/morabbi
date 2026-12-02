@@ -7,6 +7,7 @@ import type { Place } from '../../data/schema'
 import { ageOn, todayISO } from '../../calc/dates'
 import { areaNeeded, climateAt } from '../../calc/birds'
 import { isLaying } from '../../calc/routine'
+import { profileCycleEnd } from '../../calc/cycle'
 import { t, lt } from '../../i18n'
 import { num } from '../../i18n/format'
 import { BirdArt } from '../../ui/BirdArt'
@@ -28,6 +29,7 @@ import {
 import { KeyValue, LinkCard } from '../parts'
 import { PLACES } from '../Onboarding'
 import { BroilerToday } from './BroilerToday'
+import { CycleEndCard } from './CycleEndCard'
 import { ageText } from './format'
 
 export default function GroupDetail() {
@@ -67,6 +69,7 @@ export default function GroupDetail() {
   })
   const stage = profile.cycle.template.stages.find((s) => age >= s.fromDay && age <= s.toDay)
   const area = areaNeeded(profile, age, flock.initialCount)
+  const end = profileCycleEnd(profile, age)
 
   return (
     <Page>
@@ -83,6 +86,7 @@ export default function GroupDetail() {
             </div>
             <div className="mt-1 flex flex-wrap gap-1">
               {stage && <Badge tone="primary">{lt(stage.name)}</Badge>}
+              {end?.done && <Badge tone="leaf">{t('cycle.end.badge')}</Badge>}
               {profile.dataStatus === 'limited' && (
                 <Badge tone="warn">{t('common.limitedData')}</Badge>
               )}
@@ -91,6 +95,7 @@ export default function GroupDetail() {
         </div>
         {stage && <p className="mt-2 text-sm leading-relaxed">{lt(stage.summary)}</p>}
       </Card>
+      <CycleEndCard end={end} />
 
       {flock.speciesId ? (
         <div className="mt-4">

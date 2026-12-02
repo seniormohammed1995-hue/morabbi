@@ -56,7 +56,7 @@ export const arV31 = {
   'care.ev.feed': 'ابدأ علف "{feed}"',
   'care.ev.climate': 'الحرارة المناسبة ليهم دلوقتي من {min} لـ {max}°',
   'care.ev.vaccine': 'تحصين {disease} — راجع البيطري',
-  'care.ev.endpoint.market': 'وصلوا عمر البيع أو الدبح',
+  'care.ev.endpoint.market': 'ميعاد الدورة اكتمل ✅ — وصلوا عمر البيع أو الدبح',
   'care.ev.endpoint.first-egg': 'العمر المتوقع لأول بيضة',
   'care.ev.endpoint.first-squab': 'العمر المتوقع لأول زغاليل',
   'care.brood': 'رقاد {name}',

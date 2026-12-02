@@ -16,7 +16,8 @@ import {
   ventilation,
 } from './planner'
 import { cycleFeed, dailyFeedG, feedPhaseAt } from './feed'
-import { cycleDays, dayPlan } from './cycle'
+import { cycleDays, cycleEnd, cycleLastDay, dayPlan, profileCycleEnd } from './cycle'
+import { testProfile } from './__fixtures__/profile'
 import { flockMetrics, type LogLike } from './metrics'
 import { computeLayout, gridPoints } from './layout'
 
@@ -76,7 +77,9 @@ describe('density', () => {
   })
   it('flags tight when above the tight ratio', () => {
     const max = density(sp, { houseType: 'room', season: 'mild', areaM2: 10, count: 1 }).maxBirds
-    expect(density(sp, { houseType: 'room', season: 'mild', areaM2: 10, count: max }).status).toBe('tight')
+    expect(density(sp, { houseType: 'room', season: 'mild', areaM2: 10, count: max }).status).toBe(
+      'tight',
+    )
   })
 })
 
@@ -157,10 +160,28 @@ describe('feed', () => {
 })
 
 describe('cycle', () => {
-  it('spans prep days through market age', () => {
+  it('spans prep days through the extended days after market age', () => {
     const days = cycleDays(sp, tpl)
     expect(days[0]).toBe(-14)
-    expect(days.at(-1)).toBe(35)
+    expect(days.at(-1)).toBe(tpl.stages.at(-1)!.toDay)
+    expect(days).toContain(35)
+  })
+  it('never ends the cycle before market age', () => {
+    expect(cycleLastDay({ stages: [] }, 35)).toBe(35)
+    expect(cycleLastDay(tpl, 35)).toBe(56)
+  })
+  it('marks the cycle complete from the end age on', () => {
+    expect(cycleEnd(35, 56, 30)).toMatchObject({ done: false, daysOver: -5, beyondData: false })
+    expect(cycleEnd(35, 56, 35)).toMatchObject({ done: true, daysOver: 0, beyondData: false })
+    expect(cycleEnd(35, 56, 42)).toMatchObject({ done: true, daysOver: 7, beyondData: false })
+    expect(cycleEnd(35, 56, 57)).toMatchObject({ done: true, beyondData: true })
+    expect(cycleEnd(35, 20, 30).lastDay).toBe(35)
+  })
+  it('has a cycle end only for meat groups', () => {
+    const meat = testProfile()
+    expect(profileCycleEnd(meat, 40)).toMatchObject({ endAge: 35, done: true, daysOver: 5 })
+    const layer = testProfile({ cycle: { ...meat.cycle, endpoint: 'first-egg' } })
+    expect(profileCycleEnd(layer, 200)).toBeNull()
   })
   it('builds a prep day with tasks and no targets', () => {
     const p = dayPlan(sp, tpl, -1, 100)
@@ -230,7 +251,14 @@ describe('layout', () => {
     }
   })
   it('places brooding, heaters and equipment for a roof flock', () => {
-    const l = computeLayout(sp, { length: 6, width: 4, height: 2.5, houseType: 'roof', birds: 150, day: 0 })
+    const l = computeLayout(sp, {
+      length: 6,
+      width: 4,
+      height: 2.5,
+      houseType: 'roof',
+      birds: 150,
+      day: 0,
+    })
     expect(l.brood).not.toBeNull()
     expect(l.brood!.w * l.brood!.h).toBeCloseTo(3)
     expect(l.heaters).toHaveLength(3)
@@ -241,14 +269,28 @@ describe('layout', () => {
     }
   })
   it('uses fans and pads in closed houses and caps drawn items', () => {
-    const l = computeLayout(sp, { length: 60, width: 12, height: 3, houseType: 'closed', birds: 5000, day: 30 })
+    const l = computeLayout(sp, {
+      length: 60,
+      width: 12,
+      height: 3,
+      houseType: 'closed',
+      birds: 5000,
+      day: 30,
+    })
     expect(l.brood).toBeNull()
     expect(l.fans.length).toBeGreaterThan(0)
     expect(l.pads).toHaveLength(1)
     expect(l.feeders.length + l.drinkers.length).toBeLessThanOrEqual(400)
   })
   it('normalises orientation so length is the long side', () => {
-    const l = computeLayout(sp, { length: 3, width: 8, height: 2.5, houseType: 'room', birds: 50, day: 20 })
+    const l = computeLayout(sp, {
+      length: 3,
+      width: 8,
+      height: 2.5,
+      houseType: 'room',
+      birds: 50,
+      day: 20,
+    })
     expect(l.length).toBe(8)
     expect(l.width).toBe(3)
   })

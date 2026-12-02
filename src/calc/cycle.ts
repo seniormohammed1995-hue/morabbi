@@ -1,4 +1,12 @@
-import type { CycleTask, CycleTemplate, FeedPhase, SpeciesData, Stage, Vaccination } from '../data/schema'
+import type {
+  BirdProfile,
+  CycleTask,
+  CycleTemplate,
+  FeedPhase,
+  SpeciesData,
+  Stage,
+  Vaccination,
+} from '../data/schema'
 import { valueAt, stepAt, type Ranged } from './interp'
 import { dailyFeedG, dailyWaterL, feedPhaseAt } from './feed'
 import { broodingArea, marketAgeDays } from './planner'
@@ -68,9 +76,48 @@ export function dayPlan(
   }
 }
 
-/** All days from preparation through market age. */
+/**
+ * Last day the cycle covers: the usual end age, or later when the template's stages go
+ * further (days for keepers who raise the birds longer than the usual market age).
+ */
+export function cycleLastDay(tpl: Pick<CycleTemplate, 'stages'>, endAge: number): number {
+  return Math.max(Math.round(endAge), tpl.stages.at(-1)?.toDay ?? 0)
+}
+
+/** All days from preparation through the last day the template covers. */
 export function cycleDays(sp: SpeciesData, tpl: CycleTemplate): number[] {
   const out: number[] = []
-  for (let d = -tpl.prepDays; d <= marketAgeDays(sp); d++) out.push(d)
+  for (let d = -tpl.prepDays; d <= cycleLastDay(tpl, marketAgeDays(sp)); d++) out.push(d)
   return out
+}
+
+export interface CycleEnd {
+  /** Usual end age (market age), in days. */
+  endAge: number
+  /** Last day the schedule has data for (>= endAge). */
+  lastDay: number
+  /** The usual cycle time is complete (age >= endAge). */
+  done: boolean
+  /** Days past the usual end (0 on the end day, negative before it). */
+  daysOver: number
+  /** Older than the last day in the tables: targets stay at the last day's values. */
+  beyondData: boolean
+}
+
+export function cycleEnd(endAge: number, lastDay: number, age: number): CycleEnd {
+  const end = Math.round(endAge)
+  return {
+    endAge: end,
+    lastDay: Math.max(end, lastDay),
+    done: age >= end,
+    daysOver: age - end,
+    beyondData: age > Math.max(end, lastDay),
+  }
+}
+
+/** Cycle end for a meat group (null for layers and pigeons: their endpoint isn't an end). */
+export function profileCycleEnd(p: BirdProfile, age: number): CycleEnd | null {
+  if (p.cycle.endpoint !== 'market') return null
+  const end = p.cycle.endpointAge.value
+  return cycleEnd(end, cycleLastDay(p.cycle.template, end), age)
 }

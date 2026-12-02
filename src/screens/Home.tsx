@@ -4,6 +4,7 @@ import { useKinds } from '../db/birds'
 import { toggleRoutine, useRoutineDone } from '../db/routine'
 import { WEATHER } from '../data/weather'
 import { dailyRoutine, isLaying, type RoutineItem } from '../calc/routine'
+import { profileCycleEnd } from '../calc/cycle'
 import { todayISO } from '../calc/dates'
 import { t, lt, type MsgKey } from '../i18n'
 import { num } from '../i18n/format'
@@ -131,6 +132,11 @@ export function HomeScreen() {
                       <div className="text-sm text-muted">
                         {num(g.flock.initialCount)} {t(`unit.${g.profile.unit}`)} · {ageText(g.age)}
                       </div>
+                      {profileCycleEnd(g.profile, g.age)?.done && (
+                        <div className="mt-1">
+                          <Badge tone="leaf">{t('cycle.end.badge')}</Badge>
+                        </div>
+                      )}
                     </div>
                     <Icon name="chevron" size={18} className="text-muted" />
                   </Link>

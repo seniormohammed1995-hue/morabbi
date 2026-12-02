@@ -99,7 +99,6 @@ export const ar = {
   'home.viewCycle': 'الدورة يوم بيوم',
   'home.viewFlock': 'تفاصيل القطيع',
   'home.beforeArrival': 'الكتاكيت هتوصل كمان {n} يوم',
-  'home.afterMarket': 'القطيع عدّى سن التسويق المعتاد ({n} يوم)',
 
   'target.temp': 'الحرارة',
   'target.spotTemp': 'تحت الدفاية',

@@ -3,7 +3,6 @@ import { useFlockView, useTasksDone, useVaccinesDone } from '../../db/hooks'
 import { vaccineStatus } from '../../calc/health'
 import { RULES } from '../../data/rules'
 import { dayPlan } from '../../calc/cycle'
-import { marketAgeDays } from '../../calc/planner'
 import { t, lt } from '../../i18n'
 import { num } from '../../i18n/format'
 import { Icon } from '../../ui/Icon'
@@ -22,7 +21,6 @@ export function BroilerToday({ id }: { id: number }) {
   const sp = species.data
   const plan = dayPlan(sp, species.cycle, age, metrics.alive, flock.length * flock.width)
   const loggedToday = logs.some((l) => l.date === today)
-  const market = marketAgeDays(sp)
   const overdue = vaccineStatus(
     sp.health.vaccinations,
     age,
@@ -64,11 +62,6 @@ export function BroilerToday({ id }: { id: number }) {
         </div>
         {age < 0 && (
           <p className="mt-2 font-semibold">{t('home.beforeArrival', { n: num(-age) })}</p>
-        )}
-        {age > market && (
-          <p className="mt-2 text-sm font-semibold text-warn">
-            {t('home.afterMarket', { n: num(market) })}
-          </p>
         )}
       </Card>
 
