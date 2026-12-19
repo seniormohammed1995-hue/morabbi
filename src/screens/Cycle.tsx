@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useFlockView, useTasksDone } from '../db/hooks'
-import { cycleDays, dayPlan } from '../calc/cycle'
+import { cycleDays, cycleLastDay, dayPlan } from '../calc/cycle'
 import { marketAgeDays } from '../calc/planner'
 import { addDays } from '../calc/dates'
 import { t, lt } from '../i18n'
@@ -26,9 +26,9 @@ export default function CycleScreen() {
 
 function CycleList({ view }: { view: FlockView }) {
   const { flock, species, age, metrics } = view
-  const days = cycleDays(species.data, species.cycle)
+  const days = cycleDays(species.data, species.cycle, age)
   const market = marketAgeDays(species.data)
-  // Past the last day in the tables, "today" points at the last day.
+  const dataLast = cycleLastDay(species.cycle, market)
   const focus = Math.min(age, days.at(-1)!)
   const [open, setOpen] = useState<number | null>(focus)
 
@@ -83,6 +83,14 @@ function CycleList({ view }: { view: FlockView }) {
                     ✅ {t('cycle.end.divider', { n: num(market) })}
                   </h2>
                   <p className="text-sm text-muted">{t('cycle.end.dividerSub')}</p>
+                </div>
+              )}
+              {d === dataLast + 1 && (
+                <div className="mb-2 mt-5 rounded-xl border border-warn/30 bg-surface-2 p-3">
+                  <h2 className="font-extrabold text-warn">
+                    {t('cycle.long.divider', { n: num(dataLast) })}
+                  </h2>
+                  <p className="text-sm text-muted">{t('cycle.long.dividerSub')}</p>
                 </div>
               )}
               {stageHeader && (

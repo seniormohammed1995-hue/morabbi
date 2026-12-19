@@ -166,6 +166,14 @@ describe('cycle', () => {
     expect(days.at(-1)).toBe(tpl.stages.at(-1)!.toDay)
     expect(days).toContain(35)
   })
+  it('keeps going past the tables for long cycles, up to a year', () => {
+    const last = tpl.stages.at(-1)!.toDay
+    expect(cycleDays(sp, tpl, 30).at(-1)).toBe(last)
+    expect(cycleDays(sp, tpl, 90).at(-1)).toBe(97)
+    expect(cycleDays(sp, tpl, 1000).at(-1)).toBe(365)
+    const far = dayPlan(sp, tpl, 90, 100)
+    expect(far.feedGPerBird).toBe(dayPlan(sp, tpl, last, 100).feedGPerBird)
+  })
   it('never ends the cycle before market age', () => {
     expect(cycleLastDay({ stages: [] }, 35)).toBe(35)
     expect(cycleLastDay(tpl, 35)).toBe(56)

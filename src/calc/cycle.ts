@@ -84,10 +84,21 @@ export function cycleLastDay(tpl: Pick<CycleTemplate, 'stages'>, endAge: number)
   return Math.max(Math.round(endAge), tpl.stages.at(-1)?.toDay ?? 0)
 }
 
-/** All days from preparation through the last day the template covers. */
-export function cycleDays(sp: SpeciesData, tpl: CycleTemplate): number[] {
+/** Days shown after the flock's age when it is older than the tables. */
+export const CYCLE_LOOKAHEAD_DAYS = 7
+/** Upper bound for an open-ended (long) cycle: one year. */
+export const CYCLE_MAX_DAY = 365
+
+/**
+ * All days from preparation through the last day the template covers. When the flock is
+ * older than that (raised for a long time), the list keeps going a week past its age,
+ * up to one year; those days carry the last day's targets.
+ */
+export function cycleDays(sp: SpeciesData, tpl: CycleTemplate, age = 0): number[] {
+  const dataLast = cycleLastDay(tpl, marketAgeDays(sp))
+  const last = Math.max(dataLast, Math.min(CYCLE_MAX_DAY, Math.round(age) + CYCLE_LOOKAHEAD_DAYS))
   const out: number[] = []
-  for (let d = -tpl.prepDays; d <= cycleLastDay(tpl, marketAgeDays(sp)); d++) out.push(d)
+  for (let d = -tpl.prepDays; d <= last; d++) out.push(d)
   return out
 }
 
