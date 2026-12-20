@@ -26,7 +26,14 @@ const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#B4532A"/>
 <g transform="translate(51.2 51.2) scale(0.8)">${inner.replace(/<rect[^>]*\/>/, '')}</g></svg>`
 render(maskable, 512, 'public/icons/maskable-512.png')
-render(maskable, 1024, 'resources/icon-only.png')
+
+// Android adaptive icon foreground: launchers show the middle 72 of 108 dp and may cut it to a
+// circle, so the artwork is kept inside the central 62%.
+const adaptive = maskable.replace(
+  'translate(51.2 51.2) scale(0.8)',
+  'translate(97.28 97.28) scale(0.62)',
+)
+render(adaptive, 1024, 'resources/icon-only.png')
 
 // Splash (Capacitor-ready 2732x2732): cream background with centered icon.
 const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">

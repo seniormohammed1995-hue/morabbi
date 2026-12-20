@@ -107,6 +107,13 @@ function RemindersForm({ initial, ctx }: { initial: ReminderSettings; ctx: CareC
         </p>
       </Card>
 
+      {notifications.canScheduleClosed() && perm === 'granted' && (
+        <details className="mt-3 rounded-2xl border border-line bg-surface p-3">
+          <summary className="cursor-pointer font-bold">{t('rem.battery.title')}</summary>
+          <p className="mt-2 text-sm">{t('rem.battery.body')}</p>
+        </details>
+      )}
+
       <div
         role="status"
         className="mt-3 flex items-center gap-3 rounded-2xl bg-primary-soft p-3 text-primary"

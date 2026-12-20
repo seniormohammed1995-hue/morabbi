@@ -59,6 +59,7 @@ jobs:
             --splashBackgroundColor '#FBF5EA' --splashBackgroundColorDark '#2A1F17'
           mkdir -p android/app/src/main/res/drawable
           cp resources/android/ic_stat_tuyuri.xml android/app/src/main/res/drawable/
+          node scripts/patch-android.mjs
           npx cap sync android
 
       - name: Set version

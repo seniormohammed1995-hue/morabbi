@@ -1,9 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#B4532A"/>
-  <ellipse cx="256" cy="300" rx="150" ry="132" fill="#FBF5EA"/>
-  <circle cx="300" cy="190" r="78" fill="#FBF5EA"/>
-  <path d="M370 182 L420 200 L370 214 Z" fill="#E9A23B"/>
-  <circle cx="318" cy="176" r="12" fill="#3A2A1E"/>
-  <path d="M150 300 C190 250 250 260 280 300 C250 330 190 340 150 300 Z" fill="#E9A23B"/>
-  <path d="M200 432 L200 470 M300 432 L300 470" stroke="#3A2A1E" stroke-width="16" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C6602F"/>
+      <stop offset="1" stop-color="#9C4220"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 92 L418 226 L418 400 Q418 422 396 422 L116 422 Q94 422 94 400 L94 226 Z" fill="#FBF5EA" stroke="#FBF5EA" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M150 322 C116 284 112 222 138 184 C146 214 160 236 176 250 C172 226 176 208 186 196 C192 236 206 268 226 290 Z" fill="#B4532A"/>
+  <ellipse cx="236" cy="334" rx="102" ry="74" fill="#B4532A"/>
+  <path d="M276 300 C282 270 290 250 306 236 L342 262 C330 292 316 312 296 326 Z" fill="#B4532A"/>
+  <ellipse cx="300" cy="288" rx="38" ry="52" transform="rotate(30 300 288)" fill="#B4532A"/>
+  <circle cx="320" cy="246" r="40" fill="#B4532A"/>
+  <circle cx="300" cy="206" r="13" fill="#D63C2A"/>
+  <circle cx="320" cy="200" r="15" fill="#D63C2A"/>
+  <circle cx="340" cy="208" r="12" fill="#D63C2A"/>
+  <path d="M356 236 L390 250 L356 262 Z" fill="#E9A23B"/>
+  <ellipse cx="350" cy="280" rx="8" ry="13" fill="#D63C2A"/>
+  <circle cx="330" cy="240" r="9" fill="#FBF5EA"/>
+  <circle cx="332" cy="240" r="5" fill="#3A2A1E"/>
+  <path d="M178 326 C210 292 266 296 290 330 C262 358 206 360 178 326 Z" fill="#E9A23B"/>
+  <path d="M218 404 L218 422 M256 404 L256 422" stroke="#3A2A1E" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="364" cy="394" rx="22" ry="28" fill="#E9A23B"/>
 </svg>

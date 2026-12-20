@@ -33,3 +33,6 @@ playwright-report/
 
 # Capacitor Android project (generated in CI by build-android.yml)
 /android/
+
+# Gemini review input (generated)
+review/bundle.md

@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { nextReminder, reminderSlots } from '../../calc/reminders'
 import { withdrawalStatus } from '../../calc/care'
 import { todayISO } from '../../calc/dates'
 import { useTreatments } from '../../db/treatments'
+import { notifications, type PermissionState } from '../../platform'
 import {
   applicable,
+  applyReminders,
   daySchedule,
   reminderText,
   useCareContext,
@@ -15,7 +17,7 @@ import {
 import { t } from '../../i18n'
 import { clock } from '../../i18n/format'
 import { Icon } from '../../ui/Icon'
-import { SectionTitle } from '../../ui/kit'
+import { Button, SectionTitle } from '../../ui/kit'
 import { dayLabel, LINE_ICON } from './CareSchedule'
 
 const SOON_DAYS = 7
@@ -29,6 +31,11 @@ export function NextUp() {
   const ctx = useCareContext()
   const treatments = useTreatments()
   const soon = useLiveQuery(() => daySchedule(SOON_DAYS, today), [today])
+  // Unknown until the (async) Android permission is read, so nothing flashes for granted users.
+  const [perm, setPerm] = useState<PermissionState>()
+  useEffect(() => {
+    void notifications.init().then(() => setPerm(notifications.state()))
+  }, [])
 
   const next = settings && ctx ? nextReminder(reminderSlots(settings, applicable(ctx)), now) : null
   const active = (treatments ?? []).filter((tr) => withdrawalStatus(tr, today).active)
@@ -38,6 +45,35 @@ export function NextUp() {
 
   return (
     <section aria-labelledby="next-h" className="space-y-2">
+      {perm === 'default' && (
+        <div className="rounded-2xl border-2 border-primary bg-surface p-3">
+          <p className="flex items-center gap-2 font-extrabold text-primary">
+            <Icon name="bell" /> {t('rem.home.ask')}
+          </p>
+          <p className="mt-1 mb-3 text-sm">{t('rem.home.askBody')}</p>
+          <Button
+            icon="bell"
+            full
+            onClick={async () => {
+              const p = await notifications.request()
+              setPerm(p)
+              if (p === 'granted') await applyReminders()
+            }}
+          >
+            {t('rem.perm.enable')}
+          </Button>
+        </div>
+      )}
+      {perm === 'denied' && (
+        <Link
+          to="/reminders"
+          className="flex items-center gap-3 rounded-2xl border border-warn/40 bg-warn-soft p-3 font-bold text-warn"
+        >
+          <Icon name="bell" />
+          <span className="min-w-0 flex-1">{t('rem.home.denied')}</span>
+          <Icon name="chevron" size={18} />
+        </Link>
+      )}
       <Link
         to="/reminders"
         className="flex items-center gap-3 rounded-2xl bg-primary-soft p-3 text-primary"

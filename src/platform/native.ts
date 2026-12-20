@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { expandDaily, isExpandedId, reminderIdOf } from './schedule'
 
 /**
  * Android (Capacitor) side of the platform layer. Plugins are imported lazily so the
@@ -82,42 +83,33 @@ export const nativeNotifications = {
       await ln()
     ).schedule({
       notifications: [
-        { id, title, body, channelId: CHANNEL, schedule: { at: new Date(Date.now() + 1000) } },
+        {
+          id,
+          title,
+          body,
+          channelId: CHANNEL,
+          // Exact alarms make the plugin open the "Alarms & reminders" settings page on
+          // Android 12+ (denied by default on 14+). Inexact alarms need no permission.
+          isExactNotification: false,
+          schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true },
+        },
       ],
     })
   },
   /**
    * Replaces every notification the app scheduled (ids for which `ours` is true) with the given
-   * daily repeating ones and one-off timed ones. They fire even when the app is closed
-   * (AlarmManager) and survive reboots.
+   * daily ones (as one-off notifications for the next days) and one-off timed ones. They fire
+   * even when the app is closed (AlarmManager) and survive reboots. Calls are queued so two
+   * runs never cancel each other's work.
    */
-  async replaceAll(
+  replaceAll(
     daily: DailyNotification[],
     timed: TimedNotification[],
     ours: (id: number) => boolean,
   ): Promise<void> {
-    const plugin = await ln()
-    const pending = await plugin.getPending()
-    const stale = pending.notifications.filter((n) => ours(n.id))
-    if (stale.length) await plugin.cancel({ notifications: stale.map((n) => ({ id: n.id })) })
-    const notifications = [
-      ...daily.map((n) => ({
-        id: n.id,
-        title: n.title,
-        body: n.body,
-        channelId: CHANNEL,
-        actionTypeId: ACTIONS,
-        schedule: { on: { hour: n.hour, minute: n.minute }, allowWhileIdle: true },
-      })),
-      ...timed.map((n) => ({
-        id: n.id,
-        title: n.title,
-        body: n.body,
-        channelId: CHANNEL,
-        schedule: { at: n.at, allowWhileIdle: true },
-      })),
-    ]
-    if (notifications.length) await plugin.schedule({ notifications })
+    const run = queue.then(() => replaceAllNow(daily, timed, ours))
+    queue = run.catch(() => undefined)
+    return run
   },
   /** Schedules one extra notification (snooze) without touching the others. */
   async scheduleOne(n: TimedNotification, withActions: boolean): Promise<void> {
@@ -131,6 +123,7 @@ export const nativeNotifications = {
           body: n.body,
           channelId: CHANNEL,
           ...(withActions ? { actionTypeId: ACTIONS } : {}),
+          isExactNotification: false,
           schedule: { at: n.at, allowWhileIdle: true },
         },
       ],
@@ -142,13 +135,46 @@ export const nativeNotifications = {
       await ln()
     ).addListener('localNotificationActionPerformed', (e) =>
       handler({
-        id: e.notification.id,
+        id: reminderIdOf(e.notification.id),
         action: e.actionId === 'done' || e.actionId === 'snooze' ? e.actionId : 'tap',
         title: e.notification.title,
         body: e.notification.body,
       }),
     )
   },
+}
+
+let queue: Promise<void> = Promise.resolve()
+
+async function replaceAllNow(
+  daily: DailyNotification[],
+  timed: TimedNotification[],
+  ours: (id: number) => boolean,
+): Promise<void> {
+  const plugin = await ln()
+  const pending = await plugin.getPending()
+  const stale = pending.notifications.filter((n) => ours(n.id) || isExpandedId(n.id))
+  if (stale.length) await plugin.cancel({ notifications: stale.map((n) => ({ id: n.id })) })
+  const notifications = [
+    ...expandDaily(daily, new Date()).map((n) => ({
+      id: n.nativeId,
+      title: n.title,
+      body: n.body,
+      channelId: CHANNEL,
+      actionTypeId: ACTIONS,
+      isExactNotification: false,
+      schedule: { at: n.at, allowWhileIdle: true },
+    })),
+    ...timed.map((n) => ({
+      id: n.id,
+      title: n.title,
+      body: n.body,
+      channelId: CHANNEL,
+      isExactNotification: false,
+      schedule: { at: n.at, allowWhileIdle: true },
+    })),
+  ]
+  if (notifications.length) await plugin.schedule({ notifications })
 }
 
 /** Android hardware back button: go back in the app, exit on the home screen. */
